@@ -5,6 +5,7 @@
 //  Created by Phineas Guo on 2026/9/13.
 //
 
+import Foundation
 import SwiftCompilerPlugin
 import SwiftSyntax
 import SwiftSyntaxBuilder
@@ -23,7 +24,8 @@ public struct SecretMacro: ExpressionMacro {
             throw SecretMacroError.requiresStaticStringLiteral
         }
 
-        let obfuscated = Obfuscator.obfuscate(Array(value.utf8))
+        let base64Bytes = Data(value.utf8).base64EncodedData()
+        let obfuscated = Obfuscator.obfuscate(Array(base64Bytes))
         let encodedBytes = listLiteral(obfuscated.encodedBytes)
         let masks = listLiteral(obfuscated.masks)
         let positions = listLiteral(obfuscated.positions)
